@@ -1,0 +1,60 @@
+-- PostgreSQL schema for Reddit Bot Dashboard
+
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  username VARCHAR(50) UNIQUE NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS keywords (
+  id SERIAL PRIMARY KEY,
+  text VARCHAR(120) UNIQUE NOT NULL,
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS responses (
+  id SERIAL PRIMARY KEY,
+  keyword_id INTEGER NOT NULL REFERENCES keywords(id) ON DELETE CASCADE,
+  content TEXT NOT NULL,
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS bot_state (
+  id SERIAL PRIMARY KEY,
+  is_running BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  id SERIAL PRIMARY KEY,
+  subreddits VARCHAR(500) NOT NULL DEFAULT '',
+  min_delay_seconds INTEGER NOT NULL DEFAULT 15,
+  max_delay_seconds INTEGER NOT NULL DEFAULT 120,
+  skip_probability DOUBLE PRECISION NOT NULL DEFAULT 0.2,
+  post_probability DOUBLE PRECISION NOT NULL DEFAULT 0.05,
+  rate_limit_per_minute INTEGER NOT NULL DEFAULT 60
+);
+
+CREATE TABLE IF NOT EXISTS reply_logs (
+  id SERIAL PRIMARY KEY,
+  keyword_id INTEGER NULL REFERENCES keywords(id),
+  subreddit VARCHAR(100) NULL,
+  post_id VARCHAR(20) NULL,
+  comment_id VARCHAR(20) NULL,
+  action VARCHAR(30) NOT NULL DEFAULT 'reply',
+  message TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS new_threads (
+  id SERIAL PRIMARY KEY,
+  subreddit VARCHAR(100) NOT NULL,
+  title VARCHAR(300) NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  used BOOLEAN NOT NULL DEFAULT FALSE,
+  last_used_at TIMESTAMP NULL,
+  CONSTRAINT uq_subreddit_title UNIQUE (subreddit, title)
+);
